@@ -42,6 +42,16 @@ const common: [string, string, string][] = [
   ['highway', 'Highway', '🛣️'],
   ['walker', 'Person Walking', '🚶'],
   ['bicycle', 'Bicycle', '🚲'],
+  ['sun', 'Sun', '☀️'],
+  ['billboard', 'Billboard', '🪧'],
+  ['cart', 'Shopping Cart', '🛒'],
+  ['pizza', 'Pizza Place', '🍕'],
+  ['coffee', 'Coffee Shop', '☕'],
+  ['mall', 'Shopping Mall', '🏬'],
+  ['neighborhood', 'Neighborhood', '🏘️'],
+  ['crossing', 'Crossing Sign', '🚸'],
+  ['brick-wall', 'Brick Wall', '🧱'],
+  ['rock', 'Big Rock', '🪨'],
 ]
 
 const uncommon: [string, string, string][] = [
@@ -79,6 +89,14 @@ const uncommon: [string, string, string][] = [
   ['stadium', 'Stadium', '🏟️'],
   ['wheat', 'Hay Field', '🌾'],
   ['jogger', 'Jogger', '🏃'],
+  ['butterfly', 'Butterfly', '🦋'],
+  ['palm', 'Palm Tree', '🌴'],
+  ['sunset', 'Sunset', '🌅'],
+  ['rain', 'Rain', '🌧️'],
+  ['old-building', 'Old Building', '🏚️'],
+  ['courthouse', 'Courthouse', '🏛️'],
+  ['ice-cream', 'Ice Cream Shop', '🍦'],
+  ['golf', 'Golf Course', '⛳'],
 ]
 
 const rare: [string, string, string][] = [
@@ -111,6 +129,14 @@ const rare: [string, string, string][] = [
   ['balloon', 'Balloon', '🎈'],
   ['kite', 'Kite', '🪁'],
   ['horse-rider', 'Horse Rider', '🏇'],
+  ['raccoon', 'Raccoon', '🦝'],
+  ['bear', 'Bear', '🐻'],
+  ['llama', 'Llama', '🦙'],
+  ['swan', 'Swan', '🦢'],
+  ['frog', 'Frog', '🐸'],
+  ['beach', 'Beach', '🏖️'],
+  ['ferry', 'Ferry', '⛴️'],
+  ['cactus', 'Cactus', '🌵'],
 ]
 
 const build = (rows: [string, string, string][], tier: Tier): Item[] =>

@@ -17,7 +17,7 @@ Roll the cubes, then cover pictures as you spot them. Five in a row wins — and
 | Medium | ~1/3 common, ~2/3 uncommon (horses, trains…) | ~1 in 6, max 5  |
 | Hard   | Mostly rare finds (deer, rainbows, castles…) | ~1 in 10, max 3 |
 
-Every board is freshly randomized, with no picture repeated. The catalogue (95 items across three
+Every board is freshly randomized, with no picture repeated. The catalogue (121 items across three
 tiers) lives in `src/game/items.ts` — add more by appending a line to the right tier.
 
 ## Running it
