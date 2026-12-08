@@ -10,10 +10,6 @@ export interface Level {
   id: LevelId
   label: string
   blurb: string
-  /** Chance each cube lands X-side up (a free square). */
-  xChance: number
-  /** Most free squares allowed on one board. */
-  maxX: number
   /** Share of the picture squares drawn from each tier. */
   mix: Partial<Record<Tier, number>>
 }
@@ -22,30 +18,22 @@ export const LEVELS: Record<LevelId, Level> = {
   easy: {
     id: 'easy',
     label: 'Easy',
-    blurb: 'Everyday sights and plenty of free X squares',
-    xChance: 0.2,
-    maxX: 7,
+    blurb: 'Everyday sights like cars, trees, and stop signs',
     mix: { 1: 1 },
   },
   medium: {
     id: 'medium',
     label: 'Medium',
     blurb: 'Farm animals, trains, and emergency vehicles join in',
-    xChance: 1 / 6,
-    maxX: 5,
     mix: { 1: 0.35, 2: 0.65 },
   },
   hard: {
     id: 'hard',
     label: 'Hard',
     blurb: 'Rare finds like deer, rainbows, and Ferris wheels',
-    xChance: 0.1,
-    maxX: 3,
     mix: { 1: 0.15, 2: 0.35, 3: 0.5 },
   },
 }
-
-export type Cell = { kind: 'x' } | { kind: 'item'; item: Item }
 
 export type Rng = () => number
 
@@ -75,23 +63,12 @@ export function tierCounts(level: Level, total: number): Map<Tier, number> {
 }
 
 /** Roll all 25 cubes for a level. Every picture on a board is unique. */
-export function rollBoard(levelId: LevelId, rng: Rng = Math.random): Cell[] {
-  const level = LEVELS[levelId]
-  const isX: boolean[] = []
-  let xCount = 0
-  for (let i = 0; i < CELL_COUNT; i++) {
-    const x = xCount < level.maxX && rng() < level.xChance
-    isX.push(x)
-    if (x) xCount++
-  }
-
+export function rollBoard(levelId: LevelId, rng: Rng = Math.random): Item[] {
   const pictures: Item[] = []
-  for (const [tier, n] of tierCounts(level, CELL_COUNT - xCount)) {
+  for (const [tier, n] of tierCounts(LEVELS[levelId], CELL_COUNT)) {
     pictures.push(...shuffle(itemsByTier(tier), rng).slice(0, n))
   }
-  const deck = shuffle(pictures, rng)
-
-  return isX.map((x) => (x ? { kind: 'x' } : { kind: 'item', item: deck.pop()! }))
+  return shuffle(pictures, rng)
 }
 
 /** All 12 winning lines: 5 rows, 5 columns, 2 diagonals. */
@@ -105,21 +82,18 @@ export const LINES: number[][] = (() => {
   return lines
 })()
 
-export const isCovered = (cells: Cell[], marked: boolean[], i: number) =>
-  cells[i].kind === 'x' || marked[i]
-
-export function winningLines(cells: Cell[], marked: boolean[]): number[][] {
-  return LINES.filter((line) => line.every((i) => isCovered(cells, marked, i)))
+export function winningLines(marked: boolean[]): number[][] {
+  return LINES.filter((line) => line.every((i) => marked[i]))
 }
 
-export function isBlackout(cells: Cell[], marked: boolean[]): boolean {
-  return cells.every((_, i) => isCovered(cells, marked, i))
+export function isBlackout(marked: boolean[]): boolean {
+  return marked.length === CELL_COUNT && marked.every(Boolean)
 }
 
-export function winningCells(cells: Cell[], marked: boolean[], goal: Goal): Set<number> | null {
+export function winningCells(marked: boolean[], goal: Goal): Set<number> | null {
   if (goal === 'blackout') {
-    return isBlackout(cells, marked) ? new Set(cells.map((_, i) => i)) : null
+    return isBlackout(marked) ? new Set(marked.map((_, i) => i)) : null
   }
-  const lines = winningLines(cells, marked)
+  const lines = winningLines(marked)
   return lines.length ? new Set(lines.flat()) : null
 }

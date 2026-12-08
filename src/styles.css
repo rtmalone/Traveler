@@ -86,8 +86,6 @@ main {
   background: var(--cube);
   border-radius: 12px;
   box-shadow: 0 5px 0 var(--cube-edge);
-  color: var(--pink);
-  font-weight: 900;
 }
 .brand-dice span:nth-child(1) {
   transform: rotate(-8deg);
@@ -269,7 +267,7 @@ section h2 {
   animation: roll 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
   transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
 }
-.cube:active:not(:disabled) {
+.cube:active {
   transform: translateY(2px);
   box-shadow: 0 2px 0 var(--cube-edge);
 }
@@ -286,15 +284,15 @@ section h2 {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
-.cube.on:not(.free) {
+.cube.on {
   background: var(--on);
   box-shadow: 0 4px 0 var(--on-edge);
 }
-.cube.on:not(.free) .emoji {
+.cube.on .emoji {
   opacity: 0.55;
   filter: grayscale(0.4);
 }
-.cube.on:not(.free) .name {
+.cube.on .name {
   color: rgba(255, 255, 255, 0.85);
 }
 .check {
@@ -306,27 +304,20 @@ section h2 {
   font-size: clamp(12px, 3.6vw, 18px);
 }
 
-.cube.free {
-  cursor: default;
-}
-.x-mark {
-  font-size: clamp(30px, 11vw, 54px);
-  font-weight: 900;
-  color: var(--pink);
-  line-height: 1;
-}
-
 .cube.win {
   background: var(--gold) !important;
-  box-shadow: 0 4px 0 var(--gold-edge) !important;
-  animation: bounce 0.6s ease-in-out infinite alternate;
+  box-shadow: 0 4px 0 var(--gold-edge);
+  z-index: 1;
+  /* The inline animation-delay (based on position) staggers these into a wave. */
+  animation:
+    celebrate 1.2s ease-in-out infinite,
+    glow 1.2s ease-in-out infinite;
 }
 .cube.win .emoji {
   opacity: 1 !important;
   filter: none !important;
 }
-.cube.win .name,
-.cube.win .x-mark {
+.cube.win .name {
   color: white !important;
 }
 
@@ -377,9 +368,32 @@ section h2 {
     opacity: 1;
   }
 }
-@keyframes bounce {
-  to {
-    transform: translateY(-3px);
+@keyframes celebrate {
+  0%,
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-7px) scale(1.07) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(0) scale(1.01) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-3px) scale(1.04) rotate(2deg);
+  }
+}
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow:
+      0 4px 0 var(--gold-edge),
+      0 0 0 0 rgba(255, 221, 120, 0);
+  }
+  25% {
+    box-shadow:
+      0 7px 0 var(--gold-edge),
+      0 0 14px 3px rgba(255, 221, 120, 0.7);
   }
 }
 @keyframes pop {

@@ -1,24 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  CELL_COUNT,
-  Cell,
-  Goal,
-  LEVELS,
-  LevelId,
-  isCovered,
-  rollBoard,
-  winningCells,
-} from './game/board'
+import { CELL_COUNT, Goal, LEVELS, LevelId, rollBoard, winningCells } from './game/board'
+import { Item } from './game/items'
 
 interface Game {
   level: LevelId
   goal: Goal
-  cells: Cell[]
+  cells: Item[]
   marked: boolean[]
   rollId: number
 }
 
-const STORAGE_KEY = 'traveler:game:v1'
+const STORAGE_KEY = 'traveler:game:v2'
 
 function loadGame(): Game | null {
   try {
@@ -100,7 +92,7 @@ function Setup(props: {
       <header className="brand">
         <div className="brand-dice" aria-hidden>
           <span>🚗</span>
-          <span className="x">✕</span>
+          <span>🌳</span>
           <span>🐄</span>
         </div>
         <h1>Traveler</h1>
@@ -162,9 +154,9 @@ function Board(props: {
   onMenu: () => void
 }) {
   const { cells, marked, goal, level, rollId } = props.game
-  const winners = useMemo(() => winningCells(cells, marked, goal), [cells, marked, goal])
+  const winners = useMemo(() => winningCells(marked, goal), [marked, goal])
   const [confirmReroll, setConfirmReroll] = useState(false)
-  const covered = cells.filter((_, i) => isCovered(cells, marked, i)).length
+  const covered = marked.filter(Boolean).length
   const inProgress = marked.some(Boolean) && !winners
 
   useEffect(() => {
@@ -198,28 +190,20 @@ function Board(props: {
       </header>
 
       <div className="tray" key={rollId}>
-        {cells.map((cell, i) => {
-          const isX = cell.kind === 'x'
-          const on = isCovered(cells, marked, i)
+        {cells.map((item, i) => {
+          const on = marked[i]
           const win = winners?.has(i)
           return (
             <button
               key={i}
-              className={`cube ${isX ? 'free' : ''} ${on ? 'on' : ''} ${win ? 'win' : ''}`}
+              className={`cube ${on ? 'on' : ''} ${win ? 'win' : ''}`}
               style={{ animationDelay: `${(i % 5) * 40 + Math.floor(i / 5) * 40}ms` }}
-              disabled={isX}
               aria-pressed={on}
-              aria-label={isX ? 'Free square' : cell.item.name}
+              aria-label={item.name}
               onClick={() => props.onToggle(i)}>
-              {isX ? (
-                <span className="x-mark">✕</span>
-              ) : (
-                <>
-                  <span className="emoji">{cell.item.emoji}</span>
-                  <span className="name">{cell.item.name}</span>
-                  {on && <span className="check" aria-hidden>✓</span>}
-                </>
-              )}
+              <span className="emoji">{item.emoji}</span>
+              <span className="name">{item.name}</span>
+              {on && <span className="check" aria-hidden>✓</span>}
             </button>
           )
         })}
@@ -238,7 +222,7 @@ function Board(props: {
         </div>
       ) : (
         <footer className="board-footer">
-          <p className="hint">Tap a picture when you spot it. ✕ squares are free!</p>
+          <p className="hint">Tap a picture when you spot it. Tap again to undo.</p>
           <button className={confirmReroll ? 'warn' : 'secondary'} onClick={reroll}>
             {confirmReroll ? 'Tap again to start over' : '🎲 Roll a new board'}
           </button>

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { ITEMS, itemsByTier } from './items'
 import {
   CELL_COUNT,
-  Cell,
   LEVELS,
   LINES,
   LevelId,
@@ -21,9 +20,6 @@ const seeded = (seed: number) => () => {
   return seed / 4294967296
 }
 
-const allPictures = (n = CELL_COUNT): Cell[] =>
-  ITEMS.slice(0, n).map((item) => ({ kind: 'item', item }))
-
 describe('item catalogue', () => {
   it('has unique ids', () => {
     expect(new Set(ITEMS.map((i) => i.id)).size).toBe(ITEMS.length)
@@ -41,22 +37,21 @@ describe('item catalogue', () => {
 })
 
 describe('rollBoard', () => {
-  it.each(levels)('%s boards have 25 cells, unique pictures, and capped free squares', (id) => {
+  it.each(levels)('%s boards are 25 unique pictures with no free squares', (id) => {
     for (let seed = 1; seed <= 200; seed++) {
       const cells = rollBoard(id, seeded(seed))
       expect(cells).toHaveLength(CELL_COUNT)
-      const ids = cells.flatMap((c) => (c.kind === 'item' ? [c.item.id] : []))
-      expect(new Set(ids).size).toBe(ids.length)
-      expect(CELL_COUNT - ids.length).toBeLessThanOrEqual(LEVELS[id].maxX)
+      expect(cells.every((c) => ITEMS.includes(c))).toBe(true)
+      expect(new Set(cells.map((c) => c.id)).size).toBe(CELL_COUNT)
     }
   })
 
   it('easy uses only common items; hard includes rare ones', () => {
     for (let seed = 1; seed <= 50; seed++) {
       const easy = rollBoard('easy', seeded(seed))
-      expect(easy.every((c) => c.kind === 'x' || c.item.tier === 1)).toBe(true)
+      expect(easy.every((c) => c.tier === 1)).toBe(true)
       const hard = rollBoard('hard', seeded(seed))
-      expect(hard.some((c) => c.kind === 'item' && c.item.tier === 3)).toBe(true)
+      expect(hard.some((c) => c.tier === 3)).toBe(true)
     }
   })
 
@@ -74,35 +69,25 @@ describe('winning', () => {
   })
 
   it('detects rows, columns and both diagonals', () => {
-    const cells = allPictures()
     for (const line of LINES) {
       const marked = Array(CELL_COUNT).fill(false)
       line.forEach((i) => (marked[i] = true))
-      expect(winningLines(cells, marked)).toEqual([line])
+      expect(winningLines(marked)).toEqual([line])
     }
   })
 
   it('does not win with 4 in a row', () => {
     const marked = Array(CELL_COUNT).fill(false)
     ;[0, 1, 2, 3].forEach((i) => (marked[i] = true))
-    expect(winningCells(allPictures(), marked, 'line')).toBeNull()
-  })
-
-  it('counts X squares as covered', () => {
-    const cells = allPictures()
-    cells[2] = { kind: 'x' }
-    const marked = Array(CELL_COUNT).fill(false)
-    ;[0, 1, 3, 4].forEach((i) => (marked[i] = true))
-    expect(winningCells(cells, marked, 'line')).toEqual(new Set([0, 1, 2, 3, 4]))
+    expect(winningCells(marked, 'line')).toBeNull()
   })
 
   it('blackout needs every square', () => {
-    const cells = allPictures()
     const marked = Array(CELL_COUNT).fill(true)
     marked[12] = false
-    expect(isBlackout(cells, marked)).toBe(false)
-    expect(winningCells(cells, marked, 'blackout')).toBeNull()
+    expect(isBlackout(marked)).toBe(false)
+    expect(winningCells(marked, 'blackout')).toBeNull()
     marked[12] = true
-    expect(winningCells(cells, marked, 'blackout')?.size).toBe(CELL_COUNT)
+    expect(winningCells(marked, 'blackout')?.size).toBe(CELL_COUNT)
   })
 })
