@@ -1,19 +1,33 @@
 # Traveler
 
-Car games for my kids
+A road-trip spotting game for kids, based on a plastic travel game my family had: a 5×5 tray of
+cubes, each with an **X** on one side and pictures of things you might see from the car on the others.
+Roll the cubes, then cover pictures as you spot them. Five in a row wins — and X squares are free.
 
-## Games
+## How to play
 
-### Alphabet
+1. Pick a **difficulty** and a **goal**, then tap **Roll the cubes!**
+2. Tap a picture when you see it out the window (tap again to undo).
+3. ✕ squares are free and count toward your line.
+4. Win with **5 in a Row** (across, down, or diagonal) or go for a **Blackout** (whole board).
 
-The classic look-for-a-letter-of-the-alphabet game
+| Level  | Pictures come from                           | Free X squares  |
+| ------ | -------------------------------------------- | --------------- |
+| Easy   | Common sights (cars, trees, stop signs…)     | ~1 in 5, max 7  |
+| Medium | ~1/3 common, ~2/3 uncommon (horses, trains…) | ~1 in 6, max 5  |
+| Hard   | Mostly rare finds (deer, rainbows, castles…) | ~1 in 10, max 3 |
 
-### Traveler-Tac-Toe:
+Every board is freshly randomized, with no picture repeated. The catalogue (95 items across three
+tiers) lives in `src/game/items.ts` — add more by appending a line to the right tier.
 
-More like Bingo, but my name is catchy-er. Based on a physical game my family had when I was a kid. Look for items from a grid of icons. First to find the icons in a row horizontally, vertically, diagonal, or cover the board wins. I don't know what happened to that original game -- it was awesome! My mom thinks I made up the memory. :disappointed:
+## Running it
 
-## Icons
+It's an installable web app (PWA) that works offline once loaded — handy when the car loses signal.
+On a phone, open it in the browser and use **Add to Home Screen**.
 
-Icons supplied by [react-native-vector-icons](https://github.com/oblador/react-native-vector-icons)
-
-You can search the entire library [here](https://oblador.github.io/react-native-vector-icons/)
+```sh
+npm install
+npm run dev      # local dev server
+npm test         # game-logic tests
+npm run build    # production build in dist/ (static files; host anywhere)
+```
